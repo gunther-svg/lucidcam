@@ -168,7 +168,7 @@ def main():
 
     if res.returncode != 0:
         print("\n[!] PyInstaller build failed with return code:", res.returncode)
-        return
+        sys.exit(res.returncode)
 
     lucidcam_dist = dist_dir / "LucidCam"
     if not lucidcam_dist.exists():

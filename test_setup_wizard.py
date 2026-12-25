@@ -50,7 +50,8 @@ class TestSetupWizard(unittest.TestCase):
 
     def test_obs_detection_logic_found(self):
         """Test OBS Studio detection when registry/path finds OBS."""
-        with patch("setup_wizard.os.path.exists", return_value=True):
+        with patch("setup_wizard.os.path.exists", return_value=True), \
+             patch("setup_wizard.shutil.which", return_value="/usr/bin/obs"):
             self.wizard._check_obs_installed()
             self.assertEqual(self.wizard.obs_status_badge.text(), "✔ Installed")
             self.assertTrue(self.wizard.btn_install_now.isEnabled())
