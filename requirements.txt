@@ -3,7 +3,8 @@ qasync
 opencv-python-headless
 aiortc
 pyvirtualcam
-decart
+decart>=0.3.0
+Pillow
 keyring
 av
 livekit

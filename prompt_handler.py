@@ -208,3 +208,90 @@ def generate_prompt(user_text: str, has_reference_image: bool) -> str:
             return f"Replace the character in the video with {subject}."
         else:
             return f"Replace the character in the video with {clean_text}."
+
+
+def _clean_anchor_field(text: str) -> str:
+    """Clean whitespace, vague buzzwords, and redundant punctuation on an anchor field."""
+    cleaned = clean_vague_words((text or "").strip())
+    cleaned = re.sub(r'\s*,\s*', ', ', cleaned)
+    cleaned = re.sub(r'(?:,\s*){2,}', ', ', cleaned)
+    cleaned = re.sub(r'\s+', ' ', cleaned).strip()
+    cleaned = cleaned.strip('.,;: ')
+    return cleaned
+
+
+def build_identity_prompt(
+    base_prompt: str = "",
+    has_reference_image: bool = True,
+    face_features: str = "",
+    body_build: str = "",
+    character_outfit: str = "",
+) -> str:
+    """
+    Build a structured Face + Build + Outfit identity-anchoring prompt for Decart lucy-2.6.
+    When all three anchor fields are empty after cleaning, delegates directly to generate_prompt().
+    """
+    clean_base = _clean_anchor_field(base_prompt)
+    face = _clean_anchor_field(face_features)
+    build = _clean_anchor_field(body_build)
+    outfit = _clean_anchor_field(character_outfit)
+
+    if not (face or build or outfit):
+        return generate_prompt(base_prompt, has_reference_image=has_reference_image)
+
+    clauses = []
+    if face:
+        clauses.append(f"exact facial identity ({face})")
+    if build:
+        if "proportion" in build.lower():
+            clauses.append(f"consistent {build} and posture")
+        else:
+            clauses.append(f"body proportions matching {build}")
+    if outfit:
+        outfit_text = re.sub(r'^wearing\s+', '', outfit, flags=re.IGNORECASE).strip('.,;: ')
+        if outfit_text:
+            clauses.append(f"wearing {outfit_text}")
+
+    if not clauses:
+        return generate_prompt(base_prompt, has_reference_image=has_reference_image)
+
+    if has_reference_image:
+        base_lower = clean_base.lower()
+        if not clean_base:
+            opening = "Replace the character in the video with the person in the reference image"
+        elif base_lower.startswith("replace"):
+            res = clean_base
+            if base_lower.startswith("replace the person"):
+                res = "Replace the character" + clean_base[18:]
+            res = capitalize_first(res)
+            if "reference" in res.lower() or "image" in res.lower():
+                opening = res
+            elif "with" in res.lower():
+                opening = f"{res} from the reference image"
+            else:
+                opening = f"{res} using the reference image"
+        elif "reference" in base_lower or "image" in base_lower:
+            opening = f"Replace the character in the video with {clean_base}"
+        elif base_lower.startswith(("as ", "in ", "with ")):
+            opening = f"Replace the character in the video with the person in the reference image {clean_base}"
+        else:
+            opening = f"Replace the character in the video with the person in the reference image as {clean_base}"
+    else:
+        if not clean_base:
+            opening = "Replace the character in the video"
+        elif clean_base.lower().startswith("replace"):
+            res = clean_base
+            if clean_base.lower().startswith("replace the person"):
+                res = "Replace the character" + clean_base[18:]
+            opening = capitalize_first(res)
+        else:
+            opening = f"Replace the character in the video with {clean_base}"
+
+    stability = "preserving facial features, body proportions, and garment structure consistently during motion"
+    prompt = f"{opening}, {', '.join(clauses)}, {stability}."
+    prompt = re.sub(r'\s+', ' ', prompt).strip()
+    prompt = re.sub(r'\s+,', ',', prompt)
+    prompt = re.sub(r'(?:,\s*){2,}', ', ', prompt)
+    prompt = re.sub(r'\.{2,}', '.', prompt)
+    prompt = prompt.rstrip('. ,') + '.'
+    return prompt

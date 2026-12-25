@@ -1,9 +1,9 @@
 # -*- mode: python ; coding: utf-8 -*-
 from PyInstaller.utils.hooks import collect_all
 
-datas = [('C:\\Users\\greatGuy\\Documents\\GitHub\\lucidcam\\logo.png', '.'), ('C:\\Users\\greatGuy\\Documents\\GitHub\\lucidcam\\lucidcam.ico', '.')]
+datas = [('C:\\Users\\greatGuy\\Documents\\GitHub\\lucidcam\\logo.png', '.'), ('C:\\Users\\greatGuy\\Documents\\GitHub\\lucidcam\\lucidcam.ico', '.'), ('C:\\Users\\greatGuy\\Documents\\GitHub\\lucidcam\\models\\face_detection_yunet_2023mar.onnx', 'models'), ('C:\\Users\\greatGuy\\Documents\\GitHub\\lucidcam\\version.txt', '.')]
 binaries = []
-hiddenimports = ['PyQt6', 'PyQt6.QtCore', 'PyQt6.QtGui', 'PyQt6.QtWidgets', 'qasync', 'pyvirtualcam', 'decart', 'decart.realtime', 'livekit', 'livekit.rtc', 'livekit.api', 'av', 'av.video', 'av.audio', 'av.codec', 'keyring', 'keyring.backends', 'keyring.backends.Windows', 'aiohttp', 'aiortc', 'tenacity', 'prompt_handler', 'video_pipeline', 'diagnostics']
+hiddenimports = ['PyQt6', 'PyQt6.QtCore', 'PyQt6.QtGui', 'PyQt6.QtWidgets', 'qasync', 'pyvirtualcam', 'decart', 'decart.realtime', 'livekit', 'livekit.rtc', 'livekit.api', 'av', 'av.video', 'av.audio', 'av.codec', 'keyring', 'keyring.backends', 'aiohttp', 'aiortc', 'tenacity', 'prompt_handler', 'video_pipeline', 'image_preprocessor', 'ui_widgets', 'vision_describer', 'ref_store', 'diagnostics', 'setup_wizard', 'keyring.backends.Windows']
 tmp_ret = collect_all('PyQt6')
 datas += tmp_ret[0]; binaries += tmp_ret[1]; hiddenimports += tmp_ret[2]
 tmp_ret = collect_all('keyring')

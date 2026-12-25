@@ -15,6 +15,7 @@ build/
 
 # Environment variables (just in case users use .env)
 .env
+api.txt
 
 # IDEs
 .vscode/

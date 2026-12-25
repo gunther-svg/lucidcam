@@ -10,7 +10,7 @@ def main():
     os.chdir(project_dir)
 
     version_file = project_dir / "version.txt"
-    version_str = version_file.read_text().strip() if version_file.exists() else "1.0.1"
+    version_str = version_file.read_text().strip() if version_file.exists() else "1.5.0"
 
     print("=" * 60)
     print(" LucidCam Automated Packaging & Release Build Script")
@@ -80,12 +80,15 @@ def main():
         "av.codec",
         "keyring",
         "keyring.backends",
-        "keyring.backends.Windows",
         "aiohttp",
         "aiortc",
         "tenacity",
         "prompt_handler",
         "video_pipeline",
+        "image_preprocessor",
+        "ui_widgets",
+        "vision_describer",
+        "ref_store",
         "diagnostics",
         "setup_wizard",
     ]
@@ -96,6 +99,13 @@ def main():
         datas.append(f"{logo_path}{os.pathsep}.")
     if icon_path.exists():
         datas.append(f"{icon_path}{os.pathsep}.")
+    yunet_path = project_dir / "models" / "face_detection_yunet_2023mar.onnx"
+    if yunet_path.exists():
+        datas.append(f"{yunet_path}{os.pathsep}models")
+    if version_file.exists():
+        datas.append(f"{version_file}{os.pathsep}.")
+    if sys.platform == "win32":
+        hidden_imports.append("keyring.backends.Windows")
 
     # Packages to collect all submodules, data, and binaries for
     collect_all_packages = [
